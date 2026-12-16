@@ -33,6 +33,11 @@ from pathlib import Path
 import numpy as np, pandas as pd, warnings
 warnings.filterwarnings("ignore")
 
+# %% [markdown]
+# ### 1.1 Configuration
+# Switches, the six seeds per component, and the blend weights. Pick A new-ZIP weights are V 0.375 / K 0.375 / R 0.25; Pick B is V 0.4 / K 0.6. The `HC_*` environment variables only exist for smoke tests; the defaults are what produced the submitted files.
+
+# %%
 # ---- configuration -------------------------------------------------------------------------------------------
 USE_STUB = bool(int(os.environ.get("HC_STUB", "0")))     # 1 = LightGBM stand-in for Kumo (CPU smoke test only)
 RUN_CHECK = bool(int(os.environ.get("HC_CHECK", "1")))   # re-score protocol fold 0 (May->June) with V and K as a sanity check
@@ -46,6 +51,12 @@ W_A = dict(V=0.50 * (1 - W_R), K=0.50 * (1 - W_R), R=W_R)   # new-ZIP weights (A
 W_B = dict(V=0.40, K=0.60, R=0.0)                        # pick B unchanged: V/K only, leans to the raw-feature K
 DRIFT_FRAC_A = 0.5                                       # fraction of the May->June mean seen-ZIP drift carried into pick A
 OUT = Path(os.environ.get("HC_OUT", "/content/out" if Path("/content").exists() else "out")); OUT.mkdir(parents=True, exist_ok=True)
+
+# %% [markdown]
+# ### 1.2 Locate and verify the data
+# Finds the three competition CSVs (on Colab it asks you to upload them) and checks their SHA-256 against the files used for the submission.
+
+# %%
 _find = lambda: next((Path(p) for p in [os.environ.get("DATA_DIR", ""), "/content", "data", "../data", "."]
                       if p and all((Path(p) / f).exists() for f in ("train.csv", "test.csv", "sample_submission.csv"))), None)
 DATA_DIR = _find()
@@ -62,6 +73,12 @@ for _f, _h in _EXPECT.items():
     _got = hashlib.sha256((DATA_DIR / _f).read_bytes()).hexdigest()
     print(f"{_f}: sha256 {'OK' if _got == _h else 'MISMATCH (got ' + _got + ')'}")
     assert _got == _h or os.environ.get("ALLOW_DATA_MISMATCH") == "1", f"{_f} differs from the competition file used for the submission"
+
+# %% [markdown]
+# ### 1.3 Install pinned packages and record the environment
+# Installs the exact versions of torch, structured-data-models and lightgbm, switches on deterministic GPU kernels, and writes the versions, GPU and CPU to `env_versions.json`.
+
+# %%
 if not USE_STUB:
     # torch is pinned to the version of the reference run: Colab's preinstalled torch changes over time and a different torch changes the
     # last digits of the GPU results (L4: 1e-4 off with torch 2.14.1, byte-identical with 2.11.0).
@@ -100,7 +117,11 @@ MAY, JUNE, JULY = (pd.Period(f"2026-0{m}", "M") for m in (5, 6, 7))
 
 def rmse(a, b): return float(np.sqrt(np.mean((np.asarray(a, float) - np.asarray(b, float)) ** 2)))
 
+# %% [markdown]
+# ### Load the data and split it by month
+# `may` and `june` hold the labelled ZIPs (same 6,830 in both); `july` is the test month, split into `seen` (labelled earlier) and `new` (never labelled) ZIPs.
 
+# %%
 tr = pd.read_csv(DATA_DIR / "train.csv", dtype={"Zip": str}); te = pd.read_csv(DATA_DIR / "test.csv", dtype={"Zip": str})
 for df in (tr, te):
     df["Zip"] = df["Zip"].str.zfill(5); df["Month"] = pd.to_datetime(df["Month"]).dt.to_period("M")
@@ -112,7 +133,11 @@ seen = july[july.Zip.isin(set(june.Zip))].reset_index(drop=True)      # 6,830 ZI
 new = july[~july.Zip.isin(set(june.Zip))].reset_index(drop=True)       # 1,704 ZIPs never labelled
 print(f"May {len(may)} June {len(june)} July {len(july)} | seen {len(seen)} new {len(new)}")
 
+# %% [markdown]
+# ### Feature builders shared by all components
+# `base_features` makes the engineered numeric columns (logs, rent-to-income, per-person ratios); `featurize` adds the ZIP position and geography codes used by component K.
 
+# %%
 def base_features(df):
     f = pd.DataFrame(index=df.index)
     for c in NUM_COLS: f[c] = df[c].astype(float)
@@ -138,7 +163,11 @@ def featurize(df):
 
 NUM_FEATURES = [c for c in featurize(may.head(5)).columns if c not in CAT_COLS]
 
+# %% [markdown]
+# ### The context object
+# A `Ctx` says which ZIPs supply labels (context: label-month labels plus query-month features) and which ZIPs are predicted. Labels of predicted ZIPs are never present.
 
+# %%
 @dataclass
 class Ctx:
     """Label month = rows with labels; query month = the month being predicted.  Labels of query ZIPs are never present.
@@ -155,7 +184,11 @@ class Ctx:
     @property
     def y(self): return self.train_label_rows[TARGET].to_numpy(float)
 
+# %% [markdown]
+# ### Deployment context and validation mirror
+# `deploy_ctx` is the real July setup (6,830 labelled ZIPs predict the 1,704 new ones). `protocol_ctx` mirrors it on May-to-June for the sanity check.
 
+# %%
 def deploy_ctx():
     """July deployment: context = seen ZIPs (June labels, July features), query = new ZIPs' July features."""
     j = june[june.Zip.isin(set(seen.Zip))].sort_values("Zip").reset_index(drop=True)
@@ -189,7 +222,11 @@ CORE = ["log_inc", "log_rent", "log_rti", "OwnerPercent", "MedianHomeLengthofRes
 TE = [("z3", ["zip3"]), ("z4", ["zip4"]), ("st", ["State"]), ("me", ["metro_k"])]
 CATS_V = ["State", "Zip3"]
 
+# %% [markdown]
+# ### Label-free building blocks: ZIP table, rent fill, group-relative deltas
+# Summaries of each ZIP and how it compares with other ZIPs in its ZIP3, state and metro. None of this uses labels.
 
+# %%
 def zip_table(rows):
     z = rows.groupby("Zip").agg({**{c: "mean" for c in NUM_COLS}, "State": "first", "Metro": "first"})
     z["zip3"] = z.index.str[:3]; z["zip4"] = z.index.str[:4]
@@ -231,7 +268,11 @@ def group_relative(df, z, levels=("zip3", "state", "metro"), cols=None):
         out[f"n_{lv}"] = scnt[:, 0]
     return out
 
+# %% [markdown]
+# ### Spatial features and target encodings (`build_fm`)
+# ZIP position, group-relative deltas and smoothed regional label averages, computed with inner folds so a ZIP never sees its own label.
 
+# %%
 def _geo(df):
     f = pd.DataFrame(index=df.index); f["zip_num"] = df.Zip.astype(int); f["zip3_num"] = df.Zip.str[:3].astype(int); return f
 
@@ -264,7 +305,11 @@ def build_fm(ctx, z, seed=0):
         Xa["te_" + name], Xa["tc_" + name], Xb["te_" + name], Xb["tc_" + name] = ea, ca, eb, cb
     return Xa, Xb, a.y.to_numpy()
 
+# %% [markdown]
+# ### Unsupervised rotations (ICA, PCA, factor analysis)
+# Fitted on the label-free pool of all July rows, then applied to context and query rows.
 
+# %%
 class UnsupFit:
     """Median-impute + standardise + ICA(14)/PCA/FA(10) on label-free ``rows``; transform any frame."""
     def __init__(self, rows, seed=0):
@@ -281,7 +326,11 @@ class UnsupFit:
             for i in range(T.shape[1]): out[f"{p}{i}"] = T[:, i]
         return pd.DataFrame(out)
 
+# %% [markdown]
+# ### V's feature matrix
+# Assembles the spatial features and the rotations for context and query rows, using July (current-month) features next to the June labels.
 
+# %%
 def feats_V(ctx, view="current"):
     """view 'current' (used): the context rows carry their QUERY-month features next to the label-month labels, so context and
     query share one feature regime.  view 'own' (analysed, NOT used: biased ~-4 pts in July because July features shift): the context
@@ -308,7 +357,11 @@ def _set_seed(seed):
     seed = int(seed); os.environ["PYTHONHASHSEED"] = str(seed)
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
 
+# %% [markdown]
+# ### CPU stand-in (smoke test only)
+# A LightGBM replacement for Kumo so the code path can be tested without a GPU. It is not used in the real run.
 
+# %%
 def _stub_predict(xc, xq, y, seed):
     cats = [c for c in xc if not pd.api.types.is_numeric_dtype(xc[c])]
     f = lambda d: d.assign(**{c: pd.Categorical(d[c], categories=sorted(set(xc[c]) | set(xq[c]))) for c in cats})
@@ -316,7 +369,11 @@ def _stub_predict(xc, xq, y, seed):
                           colsample_bytree=0.7, random_state=int(seed), verbose=-1)
     return m.fit(f(xc), y).predict(f(xq))
 
+# %% [markdown]
+# ### The Kumo call
+# Turns features into tensors, fits Kumo-Tabular (large) in-context on the labelled rows, predicts the query rows in batches and averages its 999 quantiles into a point prediction.
 
+# %%
 def kumo_predict(xc, xq, y, seed, cat_cols, device="cuda:0", n_est=N_EST, batch=BATCH):
     """Kumo large, regression; point prediction = mean of the 999 predicted quantiles.  Categoricals -> integer codes."""
     if USE_STUB: return np.clip(_stub_predict(xc, xq, y, seed), 0, 100)
@@ -345,7 +402,11 @@ def kumo_predict(xc, xq, y, seed, cat_cols, device="cuda:0", n_est=N_EST, batch=
         model.clear(); del model, xy, yt; torch.cuda.empty_cache(); gc.collect()
     return np.clip(np.concatenate(out).astype(float), 0, 100)
 
+# %% [markdown]
+# ### V and K predictors
+# Thin wrappers: build each component's features, then call Kumo.
 
+# %%
 def predict_V(ctx, seed):
     xc, xq, y = feats_V(ctx, "current"); assert len(xc) == len(y) and set(ctx.train_zips).isdisjoint(ctx.eval_zips)
     return kumo_predict(xc, xq, y, seed, CATS_V)
@@ -375,7 +436,11 @@ def rr_prep(df):
     f["Zip3"] = df.Zip.str[:3].to_numpy()
     return f
 
+# %% [markdown]
+# ### Rank and ratio blocks
+# Within-group percentiles and shares of group totals, computed within one month so a month-wide shift in level cancels out.
 
+# %%
 def rank_block(f, cols=RANK_COLS, levels=("state", "metro", "city", "zip3", "nat"), min_group=4):
     """Within-group percentile (avg-rank - .5)/n_nonnull in (0,1); NaN when the group has < min_group valid values."""
     out = {}
@@ -412,7 +477,11 @@ def ratio_block(f, levels=("state", "metro", "zip3")):
         r[f"rel_{lvl}_kids_per_person"] = (f.AvgNumberofChildren / hh) / r[f"{lvl}_kids_per_person"]
     return r.replace([np.inf, -np.inf], np.nan)
 
+# %% [markdown]
+# ### R's feature matrix and predictor
+# V's spatial features without the rotations, plus the rank and ratio blocks.
 
+# %%
 def feats_R(ctx, pool_raw=None):
     """V's current-view spatial features (no ICA/PCA/FA) + rank and ratio blocks computed on the label-free pool of query-month rows."""
     c = ctx; cols = ["Zip", "State", "Metro"] + NUM_COLS
@@ -482,6 +551,12 @@ for name, fn, seeds in (("V", predict_V, SEEDS_V), ("K", predict_K, SEEDS_K), ("
         t0 = time.time(); p = fn(ctx, s); res[name].append(p)
         pd.DataFrame({"Zip": ctx.eval_zips, "Pred": p}).to_csv(OUT / f"member_{name}_seed{s}.csv", index=False)
         print(f"{name} seed {s}: mean {p.mean():.2f} std {p.std():.2f} ({time.time()-t0:.0f}s)", flush=True)
+
+# %% [markdown]
+# ### Average the seeds and compare the components
+# Six seeds per component are averaged; the printed correlations show how similar V, K and R are on the new ZIPs.
+
+# %%
 PV, PK, PR = (np.mean(res[n], 0) for n in "VKR")
 print("corr(V,K) on new ZIPs:", np.corrcoef(PV, PK)[0, 1].round(4), "| rmse(V,K):", round(rmse(PV, PK), 3))
 print(f"R vs (V+K)/2 on new ZIPs: corr {np.corrcoef(PR, (PV+PK)/2)[0,1]:.4f}  rmse {rmse(PR, (PV+PK)/2):.3f}  mean diff {np.mean(PR - (PV+PK)/2):+.3f}")
@@ -498,6 +573,12 @@ def seen_X(feat_rows, label):
     X = featurize(feat_rows)[NUM_FEATURES].copy(); X["y_prev"] = label
     X["state"] = pd.Categorical(feat_rows.State.fillna("NA"), categories=states).codes
     return X
+
+# %% [markdown]
+# ### Drift model for Pick A
+# Learns the typical May-to-June change from features and the earlier label; Pick B skips this and just repeats the June label.
+
+# %%
 d_may_june = june[TARGET].to_numpy() - may[TARGET].to_numpy(); drift = float(d_may_june.mean())
 Xtr = seen_X(may, may[TARGET].to_numpy()); med = Xtr.median(); Xtr = Xtr.fillna(med)
 jj = june[june.Zip.isin(set(seen.Zip))].reset_index(drop=True)
@@ -520,6 +601,12 @@ def assemble(w, seen_pred):
     out = sample[["Zip", "State"]].copy(); out[TARGET] = out.Zip.map(pred)
     assert out[TARGET].notna().all() and len(out) == 8534 and out.Zip.is_unique
     return out
+
+# %% [markdown]
+# ### Build and save both picks
+# Pick A and Pick B differ only in the new-ZIP weights and the seen-ZIP rule. `submission.csv` is a copy of Pick A.
+
+# %%
 sub_A, sub_B = assemble(W_A, seen_A), assemble(W_B, seen_B)
 for nm, s in (("A", sub_A), ("B", sub_B)):
     s.to_csv(OUT / f"housing_affordability_July2026_pick{nm}.csv", index=False)
