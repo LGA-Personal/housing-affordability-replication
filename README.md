@@ -48,7 +48,7 @@ rows differ, and the script reports DIFFERS overall. On macOS, if Python segfaul
 Checksums can be checked with `shasum -a 256 -c data/SHA256SUMS` from inside the folder holding the CSVs.
 
 ## Hardware, OS, software (reference runs)
-- **Reference (byte-exact):** Google Colab VM: 1x NVIDIA L4 (24 GB, sm_89), Intel Xeon @ 2.20 GHz, Linux (Colab image), CUDA 13.0 runtime, cuDNN 9.19, Python 3.13.18.
+- **Reference (byte-exact):** Google Colab VM: 1x NVIDIA L4 (24 GB, sm_89), 12 vCPU Intel Xeon @ 2.20 GHz, 55.5 GB RAM, Linux 6.6 (Ubuntu, glibc 2.39, Colab image), CUDA 13.0 runtime, cuDNN 9.19, Python 3.13.18 (the 2026-12-16 reference rerun; the original 2026-11-03 run logged Python 3.13.16 and no OS/RAM).
 - **Free-tier check:** Colab VM with 1x NVIDIA Tesla T4 (16 GB, sm_75), Xeon @ 2.00 GHz, same software. About 40 min.
 - Exact package versions: `requirements.txt`; complete `pip freeze` of each run and the machine description: `reference/*/pip_freeze.txt`, `env_versions.json`.
 - Core count, RAM and OS version were not logged in the reference runs (Colab-provisioned VM); the notebook now records `platform`, `cpu_count` and `ram_gb` in `out/env_versions.json`.
@@ -64,6 +64,7 @@ Checksums can be checked with `shasum -a 256 -c data/SHA256SUMS` from inside the
 | `scripts/verify_outputs.py` | compares an output folder with the submitted files |
 | `reference/submitted/` | the two files submitted to the competition (+ SHA-256) |
 | `reference/l4_run_2026-11-03/` | per-seed members, manifest, environment and log of the L4 run that produced the submitted files |
+| `reference/l4_run_final_commit_9fd0201/` | rerun of the final public commit via `python run_pipeline.py` on a fresh L4: byte-identical to the submitted files |
 | `reference/l4_run_torch2.11.0/`, `t4_run_torch2.11.0/`, `l4_run_torch2.14.1/` | verification runs of this repo (outputs, `pip_freeze.txt`, logs) |
 | `data/SHA256SUMS` | checksums of the competition files expected in step 1 |
 | `docs/METHODOLOGY.md` | model summary and the research story: questions, tests, conclusions, how the final model was reached |

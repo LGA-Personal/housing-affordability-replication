@@ -47,6 +47,7 @@ Outputs are stored under `reference/`.
 | run | torch | GPU | vs submitted `submission.csv` (Pick A) | vs submitted Pick B |
 |---|---|---|---|---|
 | `l4_run_torch2.11.0` | 2.11.0+cu130 (pinned, as in the reference run) | L4 | **byte-identical** (SHA-256 5764f2c0...) | **byte-identical** (SHA-256 5f02b8ef...) |
+| `l4_run_final_commit_9fd0201` (public repo cloned on a fresh L4 VM, `python run_pipeline.py`) | 2.11.0+cu130 | L4 | **byte-identical** | **byte-identical** |
 | `l4_run_torch2.14.1` | 2.14.1+cu130 (Colab default today) | L4 | max 1.1e-4, RMSE 1.0e-5 | max 1.25e-4, RMSE 1.1e-5 |
 | `t4_run_torch2.11.0` | 2.11.0+cu130 (pinned) | T4 (free tier hardware) | max 2.0e-4, RMSE 1.8e-5 | max 2.4e-4, RMSE 2.0e-5 |
 

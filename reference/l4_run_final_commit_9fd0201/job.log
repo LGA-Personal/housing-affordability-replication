@@ -1,0 +1,48 @@
+train.csv: sha256 OK
+test.csv: sha256 OK
+sample_submission.csv: sha256 OK
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+ipython 7.34.0 requires jedi>=0.16, which is not installed.
+torchvision 0.29.1+cu130 requires torch>=2.14.0, but you have torch 2.11.0 which is incompatible.
+env: {'python': '3.13.18', 'torch': '2.11.0+cu130', 'numpy': '2.4.6', 'pandas': '2.2.3', 'sklearn': '1.6.1', 'lightgbm': '4.6.0', 'structured-data-models': '0.2.1', 'gpu': 'NVIDIA L4', 'gpu_capability': [8, 9], 'cuda_runtime': '13.0', 'cudnn': 91900, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.20GHz', 'CUBLAS_WORKSPACE_CONFIG': ':4096:8', 'platform': 'Linux-6.6.159+-x86_64-with-glibc2.39', 'cpu_count': 12, 'ram_gb': 55.5}
+data: /content/repo/data | out: /content/repo/out | stub: False | cuda: True
+May 6830 June 6830 July 8534 | seen 6830 new 1704
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+bias fold 0 {'V': -0.121, 'K': -0.062, 'R': -0.149}
+bias fold 1 {'V': 0.496, 'K': 0.558, 'R': 0.59}
+bias fold 2 {'V': -0.571, 'K': -0.162, 'R': -0.164}
+bias fold 3 {'V': -0.348, 'K': -0.442, 'R': -0.633}
+bias fold 4 {'V': 0.011, 'K': -0.155, 'R': 0.073}
+    rmse   bias
+V  9.819 -0.107
+K  9.844 -0.053
+R  9.839 -0.057
+relative bias R-V +0.050  R-K -0.004  | rmse blend 0.75*(V+K)/2+0.25R 9.704 vs (V+K)/2 9.719
+fold0 (1366 held-out ZIPs): V 10.218  K 10.134  A-blend 10.030  B-blend 10.027  (52s)
+V seed 6021: mean 44.58 std 26.16 (56s)
+V seed 6022: mean 44.62 std 26.19 (53s)
+V seed 6023: mean 44.48 std 26.22 (55s)
+V seed 6024: mean 44.65 std 26.20 (55s)
+V seed 6025: mean 44.69 std 26.16 (54s)
+V seed 6026: mean 44.68 std 26.21 (56s)
+K seed 6021: mean 44.75 std 26.26 (16s)
+K seed 6022: mean 44.77 std 26.25 (16s)
+K seed 6023: mean 44.71 std 26.22 (16s)
+K seed 6024: mean 44.80 std 26.28 (16s)
+K seed 6025: mean 44.69 std 26.20 (16s)
+K seed 6026: mean 44.69 std 26.20 (16s)
+R seed 6021: mean 44.59 std 26.25 (38s)
+R seed 6022: mean 44.56 std 26.26 (38s)
+R seed 6023: mean 44.50 std 26.30 (38s)
+R seed 6024: mean 44.58 std 26.23 (38s)
+R seed 6025: mean 44.55 std 26.20 (38s)
+R seed 6026: mean 44.43 std 26.31 (38s)
+corr(V,K) on new ZIPs: 0.9947 | rmse(V,K): 2.699
+R vs (V+K)/2 on new ZIPs: corr 0.9975  rmse 1.872  mean diff -0.140
+May->June mean drift -0.332; correction std 0.402; mean shift applied in A -0.158
+A {'count': 8534.0, 'mean': 44.41, 'std': 27.92, 'min': 0.0, '25%': 18.49, '50%': 46.17, '75%': 68.41, 'max': 100.0}
+B {'count': 8534.0, 'mean': 44.55, 'std': 27.99, 'min': 0.0, '25%': 19.0, '50%': 46.0, '75%': 69.0, 'max': 100.0}
+A vs B rmse: 0.484
+wrote ['bias_check_seen_holdout.csv', 'env_versions.json', 'housing_affordability_July2026_pickA.csv', 'housing_affordability_July2026_pickB.csv', 'manifest.json', 'submission.csv']
+submission.csv: byte-identical=True  max|diff|=0.00e+00  RMSE diff=0.00e+00
+housing_affordability_July2026_pickB.csv: byte-identical=True  max|diff|=0.00e+00  RMSE diff=0.00e+00
