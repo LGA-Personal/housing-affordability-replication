@@ -22,7 +22,7 @@ predicting about 4 points too low for July. We therefore only used models whose 
 ### Team and background
 - **Competitor:** Logan Ashby (Kaggle username `loganashby`; GitHub `LGA-Personal`; SF Bay Area, CA). Contact emails are given in the submission email.
 - **Who did what:** I led the ideation and wrote rudimentary implementations and pseudocode. For rapid experimentation and refinement of implementations and ideas, Claude Opus 5.5 was used substantially for guidance.
-- Competition: Predicting Housing Affordability in the U.S. (Melissa Data Science). Team name: individual. Private leaderboard score and place: **[Logan: add]**. Background, motivation and time spent: **[Logan: add a few sentences]**.
+- Competition: Predicting Housing Affordability in the U.S. (Melissa Data Science). Team: individual.
 
 ### What the model is
 Two parts, matching the two parts of the score.
