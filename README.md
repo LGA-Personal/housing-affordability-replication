@@ -4,7 +4,7 @@ Replicates the two final submissions (Pick A = `submission.csv`, Pick B = `housi
 Melissa Data Science "Predicting Housing Affordability in the U.S." Kaggle competition.
 
 One notebook, [`notebooks/housing_affordability_pipeline.ipynb`](notebooks/housing_affordability_pipeline.ipynb), contains all training and inference code
-and writes both submission files in a single run (about 15 min on an L4, about 25 min on a T4; see `docs/REPRODUCIBILITY.md`).
+and writes both submission files in a single run (about 20 min on an L4, about 40 min on a T4).
 No data is bundled; no external datasets are used (`docs/RULES_COMPLIANCE.md`).
 
 ## Reproduce on Google Colab (step by step)
@@ -14,10 +14,10 @@ No data is bundled; no external datasets are used (`docs/RULES_COMPLIANCE.md`).
 2. **Open the notebook in Colab.** Go to <https://colab.research.google.com> > File > Upload notebook >
    choose `notebooks/housing_affordability_pipeline.ipynb` from this repo.
 3. **Choose hardware.** Runtime > Change runtime type > Hardware accelerator **GPU**.
-   - **T4** (free tier): matches the submitted files to within about 1e-3 on the 0-100 scale (not byte-exact).
-   - **L4** (needs Colab Pro / pay-as-you-go): the hardware the submitted files were generated on (reference run).
+   - **L4** (needs Colab Pro / pay-as-you-go): the hardware the submitted files were generated on; reproduces them **byte-for-byte**.
+   - **T4** (free tier): matches the submitted files to within 2.4e-4 points on any ZIP (RMSE of difference 2e-5), not byte-exact.
 4. **Run all** (Runtime > Run all). When the data cell prompts, click *Choose files* and select the three CSVs from step 1.
-   The first cell installs the pinned packages `structured-data-models==0.2.1` and `lightgbm==4.6.0`; the Kumo weights
+   The first cell installs the pinned packages `torch==2.11.0`, `structured-data-models==0.2.1` and `lightgbm==4.6.0` (if a message asks you to restart the session after it, do so and Run all again); the Kumo weights
    download automatically from Hugging Face (`nvidia/Kumo-Tabular`, revision `v1.0.1`), so the runtime needs internet access.
 5. **Collect outputs.** Files appear in `/content/out/`: `submission.csv` (= Pick A), `housing_affordability_July2026_pickA.csv`,
    `housing_affordability_July2026_pickB.csv`, per-seed members `member_*.csv`, `manifest.json`, `env_versions.json`, `pip_freeze.txt`.
@@ -34,7 +34,8 @@ The 6,830 seen-ZIP predictions do not use the GPU and reproduce byte-for-byte on
 | `notebooks/housing_affordability_pipeline.ipynb` / `.py` | the full pipeline (the `.py` is the same code in jupytext percent format) |
 | `scripts/verify_outputs.py` | compares an output folder with the submitted files |
 | `reference/submitted/` | the two files submitted to the competition (+ SHA-256) |
-| `reference/l4_run_2026-11-03/` | per-seed members, manifest, environment and log of the L4 run that produced them |
+| `reference/l4_run_2026-11-03/` | per-seed members, manifest, environment and log of the L4 run that produced the submitted files |
+| `reference/l4_run_torch2.11.0/`, `t4_run_torch2.11.0/`, `l4_run_torch2.14.1/` | verification runs of this repo (outputs, `pip_freeze.txt`, logs) |
 | `data/SHA256SUMS` | checksums of the competition files expected in step 1 |
 | `docs/METHODOLOGY.md` | modeling approach, features, validation, blends |
 | `docs/REPRODUCIBILITY.md` | environment, versions, determinism, expected differences |

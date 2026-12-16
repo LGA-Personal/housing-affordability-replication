@@ -63,7 +63,11 @@ for _f, _h in _EXPECT.items():
     print(f"{_f}: sha256 {'OK' if _got == _h else 'MISMATCH (got ' + _got + ')'}")
     assert _got == _h or os.environ.get("ALLOW_DATA_MISMATCH") == "1", f"{_f} differs from the competition file used for the submission"
 if not USE_STUB:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "structured-data-models==0.2.1", "lightgbm==4.6.0"])
+    # torch is pinned to the version of the reference run: Colab's preinstalled torch changes over time and a different torch changes the
+    # last digits of the GPU results (L4: 1e-4 off with torch 2.14.1, byte-identical with 2.11.0).
+    if "torch" in sys.modules and sys.modules["torch"].__version__.split("+")[0] != "2.11.0":
+        raise RuntimeError("torch was imported before the pinned install: Runtime > Restart session, then Run all again")
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "torch==2.11.0", "structured-data-models==0.2.1", "lightgbm==4.6.0"])
 import torch, lightgbm as lgb
 import importlib.metadata as _md, sklearn
 torch.use_deterministic_algorithms(True, warn_only=True)

@@ -1,0 +1,18 @@
+{
+ "python": "3.13.18",
+ "torch": "2.11.0+cu130",
+ "numpy": "2.4.6",
+ "pandas": "2.2.3",
+ "sklearn": "1.6.1",
+ "lightgbm": "4.6.0",
+ "structured-data-models": "0.2.1",
+ "gpu": "NVIDIA L4",
+ "gpu_capability": [
+  8,
+  9
+ ],
+ "cuda_runtime": "13.0",
+ "cudnn": 91900,
+ "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+ "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+}
