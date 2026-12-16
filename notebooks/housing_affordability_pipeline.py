@@ -79,7 +79,9 @@ ENV = {"python": sys.version.split()[0], "torch": torch.__version__, "numpy": np
        "gpu_capability": list(torch.cuda.get_device_capability(0)) if torch.cuda.is_available() else None,
        "cuda_runtime": torch.version.cuda, "cudnn": torch.backends.cudnn.version(),
        "cpu": next((l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), None) if Path("/proc/cpuinfo").exists() else None,
-       "CUBLAS_WORKSPACE_CONFIG": os.environ.get("CUBLAS_WORKSPACE_CONFIG")}
+       "CUBLAS_WORKSPACE_CONFIG": os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+       "platform": __import__("platform").platform(), "cpu_count": os.cpu_count(),
+       "ram_gb": (round(int(next(l for l in open("/proc/meminfo") if l.startswith("MemTotal")).split()[1]) / 1e6, 1) if Path("/proc/meminfo").exists() else None)}
 print("env:", ENV)
 (OUT / "env_versions.json").write_text(__import__("json").dumps(ENV, indent=1))
 print("data:", DATA_DIR, "| out:", OUT, "| stub:", USE_STUB, "| cuda:", torch.cuda.is_available())

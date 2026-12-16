@@ -37,10 +37,10 @@ rows differ, and the script reports DIFFERS overall. On macOS, if Python segfaul
 Checksums can be checked with `shasum -a 256 -c data/SHA256SUMS` from inside the folder holding the CSVs.
 
 ## Hardware, OS, software (reference runs)
-- **Reference (byte-exact):** Google Colab VM: 1x NVIDIA L4 (24 GB, sm_89), Intel Xeon @ 2.20 GHz (2 vCPU, ~12 GB RAM as provisioned by Colab), Ubuntu Linux (Colab image), CUDA 13.0 runtime, cuDNN 9.19, Python 3.13.18.
+- **Reference (byte-exact):** Google Colab VM: 1x NVIDIA L4 (24 GB, sm_89), Intel Xeon @ 2.20 GHz, Linux (Colab image), CUDA 13.0 runtime, cuDNN 9.19, Python 3.13.18.
 - **Free-tier check:** Colab VM with 1x NVIDIA Tesla T4 (16 GB, sm_75), Xeon @ 2.00 GHz, same software. About 40 min.
 - Exact package versions: `requirements.txt`; complete `pip freeze` of each run and the machine description: `reference/*/pip_freeze.txt`, `env_versions.json`.
-- Memory/disk: well under 12 GB RAM and 5 GB disk (weights about 1 GB).
+- Core count, RAM and OS version were not logged in the reference runs (Colab-provisioned VM); the notebook now records `platform`, `cpu_count` and `ram_gb` in `out/env_versions.json`.
 - Runs outside Colab: any Linux box with a CUDA GPU, Python 3.11+, `pip install -r requirements.txt`, then `python run_pipeline.py`
   (byte-exact only on the same GPU architecture and library versions, see `docs/REPRODUCIBILITY.md`).
 
