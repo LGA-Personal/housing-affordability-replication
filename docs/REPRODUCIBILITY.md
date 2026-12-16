@@ -24,7 +24,7 @@ on GPUs with the same architecture and the same number of SMs", while bit-wise r
 "completely reproducible results are not guaranteed across PyTorch releases, individual commits, or different platforms" and that results
 "may not be reproducible between CPU and GPU executions, even when using identical seeds"
 ([PyTorch randomness notes](https://docs.pytorch.org/docs/stable/notes/randomness.html)). A T4 (sm_75) and an L4 (sm_89) select different
-matrix-multiply kernels and accumulate sums in a different order, so float32 rounding differs in the last bits and a 24-layer in-context model
+matrix-multiply kernels and accumulate sums in a different order, so float32 rounding differs in the last bits and a deep transformer
 amplifies that to ~1e-4 in the output. The fixed seeds control sampling, not floating-point summation order.
 
 Measured on this project (Nov 2026): a T4 run reproduced the earlier T4 run **exactly** (K members, max diff 0) while the L4 run differed from
