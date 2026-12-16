@@ -1,0 +1,11 @@
+.
+./data
+./docs
+./notebooks
+./reference
+./reference/l4_run_2026-11-03
+./reference/l4_run_torch2.11.0
+./reference/l4_run_torch2.14.1
+./reference/submitted
+./reference/t4_run_torch2.11.0
+./scripts

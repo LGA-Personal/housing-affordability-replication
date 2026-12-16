@@ -1,0 +1,6 @@
+{
+  "RAW_DATA_DIR": "data",
+  "TRAIN_DATA_CLEAN_PATH": "n/a (no separate cleaning step; features are built inside the pipeline)",
+  "MODEL_DIR": "n/a (pretrained Kumo-Tabular weights are downloaded from Hugging Face nvidia/Kumo-Tabular at tag v1.0.1; nothing is trained or saved)",
+  "SUBMISSION_DIR": "out"
+}

@@ -1,0 +1,15 @@
+# Exact versions of the reference runs (Colab, Python 3.13). Full `pip freeze` of the runs: reference/*/pip_freeze.txt
+# Install: pip install -r requirements.txt   (the notebook does the pinned install of torch / sdm / lightgbm itself on Colab)
+torch==2.11.0
+structured-data-models==0.2.1
+lightgbm==4.6.0
+numpy==2.4.6
+pandas==2.2.3
+scikit-learn==1.6.1
+scipy==1.16.3
+threadpoolctl==3.8.0
+joblib==1.6.0
+pyarrow==23.0.1
+safetensors==0.8.0
+huggingface_hub==1.33.0
+typing_extensions==4.16.0

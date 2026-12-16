@@ -36,15 +36,25 @@ put the three CSVs in `data/`, then from the repo root run (`pip install numpy p
 rows differ, and the script reports DIFFERS overall. On macOS, if Python segfaults inside lightgbm, `import lightgbm` before `torch` (OpenMP clash).
 Checksums can be checked with `shasum -a 256 -c data/SHA256SUMS` from inside the folder holding the CSVs.
 
+## Hardware, OS, software (reference runs)
+- **Reference (byte-exact):** Google Colab VM: 1x NVIDIA L4 (24 GB, sm_89), Intel Xeon @ 2.20 GHz (2 vCPU, ~12 GB RAM as provisioned by Colab), Ubuntu Linux (Colab image), CUDA 13.0 runtime, cuDNN 9.19, Python 3.13.18.
+- **Free-tier check:** Colab VM with 1x NVIDIA Tesla T4 (16 GB, sm_75), Xeon @ 2.00 GHz, same software. About 40 min.
+- Exact package versions: `requirements.txt`; complete `pip freeze` of each run and the machine description: `reference/*/pip_freeze.txt`, `env_versions.json`.
+- Memory/disk: well under 12 GB RAM and 5 GB disk (weights about 1 GB).
+- Runs outside Colab: any Linux box with a CUDA GPU, Python 3.11+, `pip install -r requirements.txt`, then `python run_pipeline.py`
+  (byte-exact only on the same GPU architecture and library versions, see `docs/REPRODUCIBILITY.md`).
+
 ## Layout
 | path | content |
 |---|---|
 | `notebooks/housing_affordability_pipeline.ipynb` / `.py` | the full pipeline (the `.py` is the same code in jupytext percent format) |
+| `run_pipeline.py`, `SETTINGS.json`, `entry_points.md` | command-line entry point, the only place paths are set, and the command list |
+| `requirements.txt`, `directory_structure.txt` | exact versions; directory tree |
 | `scripts/verify_outputs.py` | compares an output folder with the submitted files |
 | `reference/submitted/` | the two files submitted to the competition (+ SHA-256) |
 | `reference/l4_run_2026-11-03/` | per-seed members, manifest, environment and log of the L4 run that produced the submitted files |
 | `reference/l4_run_torch2.11.0/`, `t4_run_torch2.11.0/`, `l4_run_torch2.14.1/` | verification runs of this repo (outputs, `pip_freeze.txt`, logs) |
 | `data/SHA256SUMS` | checksums of the competition files expected in step 1 |
-| `docs/METHODOLOGY.md` | modeling approach, features, validation, blends |
+| `docs/METHODOLOGY.md` | model summary and the research story: questions, tests, conclusions, how the final model was reached |
 | `docs/REPRODUCIBILITY.md` | environment, versions, determinism, expected differences |
 | `docs/RULES_COMPLIANCE.md` | external data / tools statement |
