@@ -69,5 +69,5 @@ Checksums can be checked with `shasum -a 256 -c data/SHA256SUMS` from inside the
 | `reference/l4_run_torch2.11.0/`, `t4_run_torch2.11.0/`, `l4_run_torch2.14.1/` | verification runs of this repo (outputs, `pip_freeze.txt`, logs) |
 | `data/SHA256SUMS` | checksums of the competition files expected in step 1 |
 | `docs/METHODOLOGY.md`, `docs/METHODOLOGY.pdf` | model summary and the research story: questions, tests, conclusions, how the final model was reached |
-| `docs/REPRODUCIBILITY.md` | environment, versions, determinism, expected differences |
+| `docs/REPRODUCIBILITY.md`, `docs/REPRODUCIBILITY.pdf` | environment, versions, determinism, expected differences |
 | `docs/RULES_COMPLIANCE.md` | external data / tools statement |
