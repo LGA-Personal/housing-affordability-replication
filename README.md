@@ -20,16 +20,21 @@ No data is bundled; no external datasets are used (`docs/RULES_COMPLIANCE.md`).
    - **L4** (needs Colab Pro / pay-as-you-go): the hardware the submitted files were generated on; reproduces them **byte-for-byte**.
    - **T4** (free tier): matches the submitted files to within 2.4e-4 points on any ZIP (RMSE of difference 2e-5), not byte-exact.
 4. **Run all** (Runtime > Run all). When the data cell prompts, click *Choose files* and select the three CSVs from step 1.
-   The first cell installs the pinned packages `torch==2.11.0`, `structured-data-models==0.2.1` and `lightgbm==4.6.0` (if a message asks you to restart the session after it, do so and Run all again); the Kumo weights
+   The first cell installs the pinned packages `torch==2.11.0`, `structured-data-models==0.2.1` and `lightgbm==4.6.0` (if it stops with `RuntimeError: torch was imported before the pinned install`, choose Runtime > Restart session and Run all again; Colab's preinstalled torch at the time of writing is 2.14.1, python 3.13); the Kumo weights
    download automatically from Hugging Face (`nvidia/Kumo-Tabular`, revision `v1.0.1`), so the runtime needs internet access.
 5. **Collect outputs.** Files appear in `/content/out/`: `submission.csv` (= Pick A), `housing_affordability_July2026_pickA.csv`,
    `housing_affordability_July2026_pickB.csv`, per-seed members `member_*.csv`, `manifest.json`, `env_versions.json`, `pip_freeze.txt`.
-6. **Compare with the submitted files.** The last notebook cell does this if this repo is present next to the notebook.
-   Otherwise download `/content/out` and run `python scripts/verify_outputs.py path/to/out`
+6. **Compare with the submitted files.** If you opened the notebook from a clone/upload of this repo the last cell compares automatically;
+   otherwise download `/content/out` to a clone of this repo and run `python scripts/verify_outputs.py path/to/out`
    (needs pandas and numpy only). It reports byte-identical, within 1e-3, or differs.
 
-Running locally without a GPU is not supported for reproduction (`HC_STUB=1` swaps Kumo for LightGBM as a smoke test only).
-The 6,830 seen-ZIP predictions do not use the GPU and reproduce byte-for-byte on CPU anywhere.
+### Optional: CPU smoke test (not a reproduction)
+Kumo needs a GPU, so the new-ZIP values cannot be reproduced on CPU. To check the code path and the seen-ZIP half locally:
+put the three CSVs in `data/`, then from the repo root run (`pip install numpy pandas scikit-learn lightgbm torch threadpoolctl` first)
+`HC_STUB=1 python notebooks/housing_affordability_pipeline.py` (writes `out/`; stub mode swaps Kumo for LightGBM) and
+`python scripts/verify_outputs.py out data`. Expected: the 6,830 seen-ZIP rows are byte-identical to the submitted files, the 1,704 new-ZIP
+rows differ, and the script reports DIFFERS overall. On macOS, if Python segfaults inside lightgbm, `import lightgbm` before `torch` (OpenMP clash).
+Checksums can be checked with `shasum -a 256 -c data/SHA256SUMS` from inside the folder holding the CSVs.
 
 ## Layout
 | path | content |

@@ -30,4 +30,4 @@ All predictions clipped to [0, 100].
 
 ## Validation summary (new-ZIP OOF, May labels to June)
 Single models about 10.4; blend about 10.3; with R about 10.2 (see notebook sanity-check cell and the research repository for the full experiment history).
-Public leaderboard for the earlier single-Kumo submission was about 8.3. *(Add final leaderboard numbers.)*
+Public leaderboard for the earlier single-Kumo submission was about 8.3. *(Final public/private leaderboard scores to be added by the author.)*
