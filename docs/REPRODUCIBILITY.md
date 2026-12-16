@@ -1,5 +1,7 @@
 # Reproducibility
 
+The reference is always the **two files actually submitted** (`reference/submitted/`). Seen-ZIP values reproduce exactly everywhere; new-ZIP values (GPU) reproduce byte-for-byte on the original hardware/software and to about 1e-4 to 2.4e-4 points elsewhere.
+
 ## Reference environment (generated the submitted files)
 Google Colab, NVIDIA L4 (compute capability 8.9), run on 2026-11-03.
 Python 3.13.16 (rerun: 3.13.18), torch 2.11.0+cu130, numpy 2.4.6, pandas 2.2.3, scikit-learn 1.6.1, lightgbm 4.6.0, structured-data-models 0.2.1

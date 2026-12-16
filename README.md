@@ -9,6 +9,17 @@ One notebook, [`notebooks/housing_affordability_pipeline.ipynb`](notebooks/housi
 and writes both submission files in a single run (about 20 min on an L4, about 40 min on a T4).
 No data is bundled; no external datasets are used (`docs/RULES_COMPLIANCE.md`).
 
+## What "reproduced" means here (please read)
+The target is the **two files actually submitted to the competition** (`reference/submitted/submission.csv` = Pick A and `housing_affordability_July2026_pickB.csv` = Pick B,
+SHA-256 in `reference/submitted/SHA256SUMS`), not any other file in this repository.
+
+The 6,830 seen-ZIP predictions are plain CPU code and match the submitted files exactly on any machine. The 1,704 new-ZIP predictions come from a neural network on a GPU, and GPU floating-point
+arithmetic is not bit-identical across GPU models, CUDA/cuBLAS builds or PyTorch versions, even with fixed seeds (explained, with sources, in `docs/REPRODUCIBILITY.md`). So a rerun matches the submitted files:
+- **byte-for-byte** on a Colab **L4** GPU with the pinned versions (the hardware the submitted files came from; verified, same SHA-256);
+- **to within about 2.4e-4 percentage points on every ZIP** on a free-tier **T4** (RMSE of the difference 2e-5), and to about 1e-4 on an L4 with a newer PyTorch. On the 0-100 target this is a difference in the
+  fourth decimal place and changes the competition metric by far less than 1e-5. Please treat agreement to roughly 1e-3 as a successful reproduction.
+`scripts/verify_outputs.py` reports the exact differences against the submitted files.
+
 ## Reproduce on Google Colab (step by step)
 
 1. **Get the data.** On the competition's Data page on Kaggle, download `train.csv`, `test.csv` and `sample_submission.csv`
