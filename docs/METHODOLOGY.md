@@ -73,7 +73,7 @@ How to reproduce: `README.md`; hardware, versions and tolerance: `docs/REPRODUCI
 - **Seen-ZIP model (Pick A):** LightGBM (5 seeds) on May features and May label -> demeaned May-to-June change; ZIP-grouped CV RMSE 1.216 (no drift), 1.170 (full drift) vs 1.252 persistence.
 - **Importance evidence (ablations, LightGBM screen):** row features + ZIP codes 13.92; + group-relative deltas and target encodings 12.49; ICA/PCA/FA 12.14 -> 11.49 for LightGBM, about -0.03 for Kumo.
 
-# Appendix B. How we got here: questions, tests, conclusions (technical detail)
+## Appendix B. How we got here: questions, tests, conclusions (technical detail)
 
 **Protocol.** After an early phase with ad-hoc splits, every experiment used one shared out-of-fold protocol: five state-stratified, ZIP-disjoint folds; May labels of the other folds are the context;
 the held-out ZIPs' June features are the query; score on their June labels. This mimics "predict ZIPs that have no label". 300+ OOF prediction columns were stored so any later idea could be tested as
