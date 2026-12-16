@@ -122,5 +122,3 @@ and a July seen-ZIP bias check showed R behaves like V and K (relative bias +0.0
 
 ## B.8 Final model and hardening
 Final picks: **A** (0.375 V + 0.375 K + 0.25 R; corrected seen ZIPs) as the primary, and **B** (0.4 V + 0.6 K; plain persistence) as a conservative hedge against over-fitting the validation. Both come from one notebook run. To make the result reproducible we pinned every package, fixed seeds (6021-6026), enabled deterministic CUDA kernels and re-ran on an L4 GPU; the two submitted files are byte-identical to the output of this repository's notebook on that hardware (`docs/REPRODUCIBILITY.md`).
-
-*Sources: experiment notebooks and reports of the research repository (kept privately; available on request): `final_hillclimb/REPORT.md`, `sklearn_unsupervised`, `unsup2`, `tabular_dl`, `open_fm`, `explore_features`, `pysr`, `month_pairs`, `ts`, `target_transform`, `shrink_calibrate`, `inductive_transductive`, `rank_ratio` and the early `archive/` Colab notebooks.*
