@@ -65,6 +65,7 @@ Checksums can be checked with `shasum -a 256 -c data/SHA256SUMS` from inside the
 | `reference/submitted/` | the two files submitted to the competition (+ SHA-256) |
 | `reference/l4_run_2026-11-03/` | per-seed members, manifest, environment and log of the L4 run that produced the submitted files |
 | `reference/l4_run_final_commit_9fd0201/` | rerun of the final public commit via `python run_pipeline.py` on a fresh L4: byte-identical to the submitted files |
+| `reference/t4_run_final_commit_9fd0201/` | same rerun on a free-tier T4: max difference 2.0e-4 (Pick A) / 2.4e-4 (Pick B) |
 | `reference/l4_run_torch2.11.0/`, `t4_run_torch2.11.0/`, `l4_run_torch2.14.1/` | verification runs of this repo (outputs, `pip_freeze.txt`, logs) |
 | `data/SHA256SUMS` | checksums of the competition files expected in step 1 |
 | `docs/METHODOLOGY.md` | model summary and the research story: questions, tests, conclusions, how the final model was reached |

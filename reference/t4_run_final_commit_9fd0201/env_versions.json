@@ -1,0 +1,21 @@
+{
+ "python": "3.13.18",
+ "torch": "2.11.0+cu130",
+ "numpy": "2.4.6",
+ "pandas": "2.2.3",
+ "sklearn": "1.6.1",
+ "lightgbm": "4.6.0",
+ "structured-data-models": "0.2.1",
+ "gpu": "Tesla T4",
+ "gpu_capability": [
+  7,
+  5
+ ],
+ "cuda_runtime": "13.0",
+ "cudnn": 91900,
+ "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+ "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+ "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+ "cpu_count": 2,
+ "ram_gb": 13.3
+}
