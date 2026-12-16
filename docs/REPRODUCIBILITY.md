@@ -40,6 +40,9 @@ The verification runs below show the same: L4 vs L4 identical, T4 vs L4 about 2e
 
 An error of 2e-4 points on a 0-100 target changes the competition metric (RMSE, about 8-10 points) by far less than 1e-5.
 
+## Running on other hardware or outside Colab
+The notebook and `run_pipeline.py` also run on any Linux machine with an NVIDIA CUDA GPU (setup commands in the README section "Running outside Colab"). Use a fresh virtualenv with `requirements.txt`. Results should agree with the submitted files to roughly 1e-4 to 2.5e-4 points per ZIP; byte-identical output is only expected on an L4 with the pinned versions. This path has not been run directly, only inferred from the Colab runs.
+
 ## Verification runs of this repository
 All runs below used the notebook in this repository on Colab on 2026-12-15/16, same data (SHA-256 checked), same seeds, `structured-data-models` 0.2.1.
 Outputs are stored under `reference/`.

@@ -47,6 +47,19 @@ put the three CSVs in `data/`, then from the repo root run (`pip install numpy p
 rows differ, and the script reports DIFFERS overall. On macOS, if Python segfaults inside lightgbm, `import lightgbm` before `torch` (OpenMP clash).
 Checksums can be checked with `shasum -a 256 -c data/SHA256SUMS` from inside the folder holding the CSVs.
 
+## Running outside Colab (your own machine or another cloud GPU)
+The notebook is not tied to Colab: when `/content` does not exist it reads the data from `./data` and writes to `./out`. You need a Linux machine with an **NVIDIA CUDA GPU** (the Kumo model is the heavy part; CPU-only runs are not supported, and `HC_STUB=1` is only a smoke test whose new-ZIP values differ), internet access (to download the pinned packages and the Kumo weights from Hugging Face), and Python 3.12 or newer.
+```bash
+git clone https://github.com/LGA-Personal/housing-affordability-replication.git && cd housing-affordability-replication
+python3 -m venv .venv && source .venv/bin/activate      # use a fresh environment: the pinned install changes torch
+pip install -r requirements.txt                         # exact versions used for the reference runs
+mkdir -p data && cp /path/to/train.csv /path/to/test.csv /path/to/sample_submission.csv data/
+python run_pipeline.py                                  # same code as the notebook; paths come from SETTINGS.json
+python scripts/verify_outputs.py out data               # compare with the submitted files
+```
+Outputs: `out/submission.csv` (Pick A) and `out/housing_affordability_July2026_pickB.csv`. Alternatively open `notebooks/housing_affordability_pipeline.ipynb` in Jupyter from the repo root (`pip install jupyter` first) and run all cells. If the notebook's install cell reports that torch was imported before the pinned install, restart the kernel and run again.
+Expect about 20 minutes on an L4-class GPU. The seen-ZIP half matches the submitted files exactly anywhere; the new-ZIP half matches byte-for-byte only on the original hardware and software (L4, torch 2.11.0, CUDA 13.0). On a different NVIDIA GPU or CUDA build, expect agreement to roughly 1e-4 to 2.5e-4 points per ZIP (T4: at most 2.4e-4), which is normal GPU floating-point variation (see `docs/REPRODUCIBILITY.md`). We have not run the repository outside Colab, so this section follows from the Colab runs and the code paths rather than from a separate test.
+
 ## Hardware, OS, software (reference runs)
 - **Reference (byte-exact):** Google Colab VM: 1x NVIDIA L4 (24 GB, sm_89), 12 vCPU Intel Xeon @ 2.20 GHz, 55.5 GB RAM, Linux 6.6 (Ubuntu, glibc 2.39, Colab image), CUDA 13.0 runtime, cuDNN 9.19, Python 3.13.18 (the 2026-12-16 reference rerun; the original 2026-11-03 run logged Python 3.13.16 and no OS/RAM).
 - **Free-tier check:** Colab VM with 1x NVIDIA Tesla T4 (16 GB, sm_75), Xeon @ 2.00 GHz, same software. About 40 min.
