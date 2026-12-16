@@ -3,6 +3,8 @@
 Replicates the two final submissions (Pick A = `submission.csv`, Pick B = `housing_affordability_July2026_pickB.csv`) for the
 Melissa Data Science "Predicting Housing Affordability in the U.S." Kaggle competition.
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/LGA-Personal/housing-affordability-replication/blob/main/notebooks/housing_affordability_pipeline.ipynb)
+
 One notebook, [`notebooks/housing_affordability_pipeline.ipynb`](notebooks/housing_affordability_pipeline.ipynb), contains all training and inference code
 and writes both submission files in a single run (about 20 min on an L4, about 40 min on a T4).
 No data is bundled; no external datasets are used (`docs/RULES_COMPLIANCE.md`).
@@ -11,8 +13,9 @@ No data is bundled; no external datasets are used (`docs/RULES_COMPLIANCE.md`).
 
 1. **Get the data.** On the competition's Data page on Kaggle, download `train.csv`, `test.csv` and `sample_submission.csv`
    (keep them unmodified; the notebook checks their SHA-256 against `data/SHA256SUMS`).
-2. **Open the notebook in Colab.** Go to <https://colab.research.google.com> > File > Upload notebook >
-   choose `notebooks/housing_affordability_pipeline.ipynb` from this repo.
+2. **Open the notebook in Colab** with the badge above (or: <https://colab.research.google.com> > File > Open notebook > GitHub tab >
+   `LGA-Personal/housing-affordability-replication`, or upload `notebooks/housing_affordability_pipeline.ipynb`).
+   Opened via the badge the repo's `reference/` folder is not on the VM, so the final comparison cell prints a hint; run `scripts/verify_outputs.py` afterwards (step 6).
 3. **Choose hardware.** Runtime > Change runtime type > Hardware accelerator **GPU**.
    - **L4** (needs Colab Pro / pay-as-you-go): the hardware the submitted files were generated on; reproduces them **byte-for-byte**.
    - **T4** (free tier): matches the submitted files to within 2.4e-4 points on any ZIP (RMSE of difference 2e-5), not byte-exact.
